@@ -479,7 +479,7 @@ export default function VideoMeet() {
         </div>
 
       ) : (
-      /* ─────────────── MEETING ROOM ─────────────── */
+     
       <div className="cp-room">
 
         {/* Header */}
@@ -543,7 +543,7 @@ export default function VideoMeet() {
             ))}
           </div>
 
-          {/* Side panel */}
+         
           {(showChat || showPeople) && (
             <aside className="cp-panel">
               <div className="cp-panel__hd">

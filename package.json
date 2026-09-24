@@ -1,0 +1,21 @@
+{
+  "name": "confrensingpro",
+  "version": "1.0.0",
+  "description": "![Status](https://img.shields.io/badge/status-active-success)\r ![Tech](https://img.shields.io/badge/stack-MERN-blue)\r ![WebRTC](https://img.shields.io/badge/WebRTC-enabled-orange)\r ![License](https://img.shields.io/badge/license-Academic-lightgrey)",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Abhshek-78/confrensingpro.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Abhshek-78/confrensingpro/issues"
+  },
+  "homepage": "https://github.com/Abhshek-78/confrensingpro#readme"
+}

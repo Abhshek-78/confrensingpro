@@ -79,6 +79,19 @@ export const AuthProvider = ({ children }) => {
     setUserdata(null);
     localStorage.removeItem("token");
   };
+const getUserhistory = async () => {
+  try {
+    const response = await client.get('/get-all-history', {
+      params: {
+        token: localStorage.getItem('token')
+      }
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error(error);
+  }
+};
 
   const data = {
     userData,

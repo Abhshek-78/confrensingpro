@@ -5,6 +5,7 @@ import logoImg from "../utils/confreneview.png";
 import sideimg from "../utils/newcorr.png";
 import { Authcontext } from "../contexts/Authcontex.jsx";
 
+
 function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const { userData, handleLogout } = useContext(Authcontext);
@@ -38,6 +39,7 @@ function Navbar() {
           <li><a href="#languages">Languages</a></li>
           <li><a href="#trust">Security</a></li>
           <li><a href="#cta">Enterprise</a></li>
+          
           
           {userData ? (
             <>

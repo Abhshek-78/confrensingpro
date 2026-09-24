@@ -22,7 +22,7 @@ const start = async () => {
     app.set("mongoose user");
     try {
       const connectinDb=await mongoose.connect(
-        "mongodb+srv://javacss77_db_user:bUqmNKYeWvXDFvAY@cluster2.ei0cttg.mongodb.net/",
+        process.env.MONDO_DB_URL,
         {
           retryWrites: false,
           ssl: true,
