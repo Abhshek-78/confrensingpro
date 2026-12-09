@@ -122,7 +122,7 @@ Copy `backend/.env.example` to `backend/.env` for local development. Set
 to access the API and Socket.IO server. In production, also set `NODE_ENV=production`
 and use the hosting platform's `PORT`. Start with `npm start` from `backend/`.
 The server connects to MongoDB before listening; `GET /healthz` returns 200 when
-ready and 503 otherwise.
+ready and 503 otherwise. `GET /` returns basic service and endpoint information.
 
 ### Frontend
 

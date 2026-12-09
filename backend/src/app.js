@@ -28,6 +28,13 @@ if (frontendOrigins.includes("*")) {
 app.use(cors({ origin: frontendOrigins, credentials: true }));
 app.use(express.json({ limit: "40kb" }));
 app.use(express.urlencoded({ limit: "40kb", extended: true }));
+app.get("/", (_req, res) => {
+  res.json({
+    service: "ConfencingPro API",
+    health: "/healthz",
+    usersApi: "/api/v1/users",
+  });
+});
 app.get("/healthz", (_req, res) => {
   const isDatabaseConnected = mongoose.connection.readyState === 1;
   res.status(isDatabaseConnected ? 200 : 503).json({
