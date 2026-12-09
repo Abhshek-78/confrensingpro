@@ -5,12 +5,11 @@ let timeonline = {};
 let usernames = {};
 let userLanguages = {};
 
-export const connectToSocket = (server) => {
+export const connectToSocket = (server, allowedOrigins) => {
     const io = new Server(server, {
         cors: {
-            origin: "*",
+            origin: allowedOrigins,
             methods: ["GET", "POST"],
-            allowedHeaders: ["*"],
             credentials: true
         }
     });
@@ -48,7 +47,6 @@ export const connectToSocket = (server) => {
         });
 
         socket.on("signal", (toId, message) => {
-            console.log(`Forwarding signal from ${socket.id} to ${toId}`);
             io.to(toId).emit("signal", socket.id, message);
         });
 
@@ -84,7 +82,6 @@ export const connectToSocket = (server) => {
                     messages[matchingRoom] = [];
                 }
                 messages[matchingRoom].push({ 'sender': sender, 'data': data, 'socket-id-sender': socket.id });
-                console.log("messages", matchingRoom, ":", sender, data);
                 connections[matchingRoom].forEach(element => {
                     io.to(element).emit("chat message", data, sender, socket.id);
                 });

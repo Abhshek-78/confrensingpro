@@ -18,7 +18,7 @@ const userSchema = new Schema(
             minlength: 3,
             maxlength: 50,
             lowercase: true,
-            match: /^[a-z0-9_-]+$/
+            
         },
         password: {
             type: String,

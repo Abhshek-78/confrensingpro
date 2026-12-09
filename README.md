@@ -108,4 +108,38 @@ The goal is to:
 
 ---
 
-## 🏗️ System Architecture
+## Deployment configuration
+
+The Node.js backend requires Node.js 22.12 or newer. Install dependencies from
+`backend/` and `frontend/confrencingpros/` separately; each directory has its own
+package lock file.
+
+### Backend
+
+Copy `backend/.env.example` to `backend/.env` for local development. Set
+`MONGODB_URI` to a reachable MongoDB connection string and set
+`FRONTEND_ORIGINS` to a comma-separated list of the exact browser origins allowed
+to access the API and Socket.IO server. In production, also set `NODE_ENV=production`
+and use the hosting platform's `PORT`. Start with `npm start` from `backend/`.
+The server connects to MongoDB before listening; `GET /healthz` returns 200 when
+ready and 503 otherwise.
+
+### Frontend
+
+Copy `frontend/confrencingpros/.env.example` to `.env` in that directory. Set
+`VITE_API_BASE_URL` to the backend API base URL ending in `/api/v1/users` and
+`VITE_SOCKET_URL` to the backend origin. These Vite variables are embedded at
+build time, so provide the production values before running `npm run build`.
+`VITE_ICE_SERVERS` is a JSON array used for WebRTC; configure public STUN/TURN
+services appropriate to your deployment and never put private credentials in
+frontend variables.
+
+### Before going live
+
+- Provision MongoDB, create a least-privilege database user, and allow the backend
+  host to reach the database.
+- Configure HTTPS and DNS for the frontend and backend; use HTTPS/WSS URLs for
+  production frontend variables.
+- Configure a TURN service if peer-to-peer calls must work across restrictive
+  networks. No TURN service is provisioned by this repository.
+- Rotate any credentials that were previously committed to the repository.

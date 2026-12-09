@@ -1,11 +1,12 @@
 import { createContext, useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { API_BASE_URL } from "../config.js";
 
 export const Authcontext = createContext({});
 
 const client = axios.create({
-  baseURL: "http://127.0.0.1:8000/api/v1/users"
+  baseURL: API_BASE_URL
 });
 
 export const AuthProvider = ({ children }) => {

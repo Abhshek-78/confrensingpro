@@ -29,7 +29,7 @@ Participant A (speaks Hindi)                    Participant B (wants English)
 ## Setup
 
 ```bash
-cd live-translate-api
+cd languageconverter
 python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 
@@ -43,7 +43,8 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
 Open `client_example.html` in two browser tabs (as two different `user` IDs, same
-`room`) to try it locally.
+`room`) to try it. Enter the translation server's HTTP(S) origin in the demo before
+connecting.
 
 ## REST endpoints (for testing outside the live flow)
 
@@ -89,6 +90,12 @@ Open `client_example.html` in two browser tabs (as two different `user` IDs, sam
 Use the text frame for live captions/subtitles, and play the binary frame's audio as
 the translated voice (or ignore the audio and just show captions, if you only want
 subtitles).
+
+## Repository status
+
+This repository currently contains the requirements, environment template, and
+client demo, but not the FastAPI application referenced by the setup commands.
+The translation API cannot be deployed until its server implementation is added.
 
 ## Tuning notes
 

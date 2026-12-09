@@ -1,46 +1,61 @@
 import express from "express";
 import { createServer } from "node:http";
-import { Server } from "socket.io";
 import mongoose from "mongoose";
 import cors from "cors";
 import userRoutes from "./route/userRoute.js";
 import { connectToSocket } from "./controller/socketManager.js";
+
 const app = express();
-const server = createServer(app); // connect app to server
-const io = connectToSocket(server);
+const server = createServer(app);
 
-const PORT = process.env.PORT || 8000;
-app.use(cors());
-app.use(express.json({limit:"40kb"}));
-app.use(express.urlencoded({limit:"40kb",extended:true}))
-app.set("port", PORT);
-app.use("/api/v1/users",userRoutes) // this type we create multiple if you give new updade to user cant change in older versiion if he cant
+const port = Number(process.env.PORT ?? 8000);
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error("PORT must be a valid TCP port between 1 and 65535.");
+}
 
+const frontendOrigins = (process.env.FRONTEND_ORIGINS || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
+if (frontendOrigins.length === 0) {
+  throw new Error("FRONTEND_ORIGINS must contain at least one allowed browser origin.");
+}
+if (frontendOrigins.includes("*")) {
+  throw new Error("FRONTEND_ORIGINS must list explicit origins; wildcard origins are not allowed.");
+}
+
+app.use(cors({ origin: frontendOrigins, credentials: true }));
+app.use(express.json({ limit: "40kb" }));
+app.use(express.urlencoded({ limit: "40kb", extended: true }));
+app.get("/healthz", (_req, res) => {
+  const isDatabaseConnected = mongoose.connection.readyState === 1;
+  res.status(isDatabaseConnected ? 200 : 503).json({
+    status: isDatabaseConnected ? "ok" : "unavailable",
+    database: isDatabaseConnected ? "connected" : "disconnected",
+  });
+});
+app.use("/api/v1/users", userRoutes);
+
+connectToSocket(server, frontendOrigins);
 
 const start = async () => {
-    app.set("mongoose user");
-    try {
-      const connectinDb=await mongoose.connect(
-        process.env.MONDO_DB_URL,
-        {
-          retryWrites: false,
-          ssl: true,
-          tlsAllowInvalidCertificates: true,
-          socketTimeoutMS: 45000,
-          serverSelectionTimeoutMS: 10000,
-        }
-      );
-      console.log(`connecton mongo  db host ${connectinDb.connection.host}`)
-    } catch (dbError) {
-      console.error("MongoDB connection failed:", dbError.message);
-      console.log("Server will run without database for now");
-    }
-    
-  server.listen(app.get("port"), () => {
-    console.log(`Server running at http://127.0.0.1:${PORT}`);
-    console.log(`Available routes: POST /api/v1/users/login, POST /api/v1/users/register, GET /api/v1/users/home`);
+  const mongoUri = process.env.MONGODB_URI?.trim();
+  if (!mongoUri) {
+    throw new Error("MONGODB_URI must be set before starting the server.");
+  }
+
+  const database = await mongoose.connect(mongoUri, {
+    serverSelectionTimeoutMS: 10000,
+  });
+  console.log(`Connected to MongoDB host ${database.connection.host}`);
+
+  server.listen(port, () => {
+    console.log(`Server listening on port ${port}`);
   });
 };
 
-start();
+start().catch((error) => {
+  console.error("Backend startup failed:", error.message);
+  process.exitCode = 1;
+});

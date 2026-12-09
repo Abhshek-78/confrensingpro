@@ -3,8 +3,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./Authentication.css";
 import logo from "../utils/confreneview.png";
-
-const API_BASE_URL = "http://127.0.0.1:8000/api/v1/users";
+import { API_BASE_URL } from "../config.js";
 
 export default function Authentication() {
   const navigate = useNavigate();

@@ -6,13 +6,11 @@ import Button from '@mui/material/Button';
 import { io } from "socket.io-client";
 import "../styles/VideoMeet.css";
 import logoImg from "../utils/confreneview.png";
+import { ICE_SERVERS, SOCKET_URL } from "../config.js";
 
-const server_url = 'http://localhost:8000';
 var connections = {};
 const peerConfigConnections = {
-  "iceServers": [
-    { "urls": "stun:stun.l.google.com:19302" }
-  ]
+  "iceServers": ICE_SERVERS
 };
 
 
@@ -255,7 +253,7 @@ export default function VideoMeet() {
   };
 
   let connectToSocketServer = () => {
-    socketRef.current = io.connect(server_url, { secure: false });
+    socketRef.current = io(SOCKET_URL);
     socketRef.current.on('signal', gotMessageFromServer);
 
     socketRef.current.on('connect', () => {

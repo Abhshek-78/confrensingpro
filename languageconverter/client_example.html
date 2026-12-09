@@ -12,6 +12,7 @@
   <label>Room ID: <input id="room" value="demo-room"></label><br>
   <label>My user ID: <input id="user" value="user-1"></label><br>
   <label>Language I want to RECEIVE (target_lang): <input id="lang" value="ES"></label><br>
+  <label>Translation server origin: <input id="server" placeholder="https://translation.example.com"></label><br>
   <button id="start">Start Mic + Connect</button>
   <button id="stop" disabled>Stop</button>
   <pre id="log" style="background:#111;color:#0f0;padding:10px;height:300px;overflow:auto;"></pre>
@@ -29,9 +30,22 @@ document.getElementById('start').onclick = async () => {
   const room = document.getElementById('room').value;
   const user = document.getElementById('user').value;
   const lang = document.getElementById('lang').value;
+  const serverOrigin = document.getElementById('server').value.trim();
+  if (!serverOrigin) {
+    log("Enter the translation server origin before connecting.");
+    return;
+  }
 
   // 1. Connect to the translation WebSocket (run alongside your existing WebRTC signaling)
-  ws = new WebSocket(`ws://localhost:8000/ws/${room}/${user}?lang=${lang}`);
+  const serverUrl = new URL(serverOrigin);
+  if (serverUrl.protocol !== "http:" && serverUrl.protocol !== "https:") {
+    log("The translation server origin must use HTTP or HTTPS.");
+    return;
+  }
+  const socketUrl = new URL(`/ws/${encodeURIComponent(room)}/${encodeURIComponent(user)}`, serverUrl);
+  socketUrl.protocol = serverUrl.protocol === "https:" ? "wss:" : "ws:";
+  socketUrl.searchParams.set("lang", lang);
+  ws = new WebSocket(socketUrl);
   ws.binaryType = "arraybuffer";
 
   let pendingMeta = null;
