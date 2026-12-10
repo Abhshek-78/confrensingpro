@@ -4,7 +4,7 @@ import TextField from '@mui/material/TextField';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import { io } from "socket.io-client";
-import "../styles/VideoMeet.css";
+import "../styles/VideoMeet1.css";
 import logoImg from "../utils/confreneview.png";
 import { ICE_SERVERS, SOCKET_URL } from "../config.js";
 
