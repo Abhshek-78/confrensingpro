@@ -117,10 +117,14 @@ package lock file.
 ### Backend
 
 Copy `backend/.env.example` to `backend/.env` for local development. Set
-`MONGODB_URI` to a reachable MongoDB connection string and set
-`FRONTEND_ORIGINS` to a comma-separated list of the exact browser origins allowed
-to access the API and Socket.IO server. In production, also set `NODE_ENV=production`
-and use the hosting platform's `PORT`. Start with `npm start` from `backend/`.
+`MONGODB_URI` to a reachable MongoDB connection string. When `FRONTEND_ORIGINS` is
+unset outside production, the backend allows the local Vite origin
+`http://localhost:5173`; set it to a comma-separated list of exact browser origins
+if your frontend uses a different origin. In production, set `NODE_ENV=production`
+and provide `FRONTEND_ORIGINS` explicitly, along with the hosting platform's `PORT`.
+Start with `npm run dev` for nodemon or `npm start` from `backend/`. The backend
+loads `backend/.env` relative to its entrypoint, so direct nodemon launches also
+find the configuration file.
 The server connects to MongoDB before listening; `GET /healthz` returns 200 when
 ready and 503 otherwise. `GET /` returns basic service and endpoint information.
 

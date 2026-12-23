@@ -4,6 +4,14 @@ import mongoose from "mongoose";
 import cors from "cors";
 import userRoutes from "./route/userRoute.js";
 import { connectToSocket } from "./controller/socketManager.js";
+import { existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const envFilePath = resolve(dirname(fileURLToPath(import.meta.url)), "../.env");
+if (existsSync(envFilePath)) {
+  process.loadEnvFile(envFilePath);
+}
 
 const app = express();
 const server = createServer(app);
@@ -13,7 +21,9 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error("PORT must be a valid TCP port between 1 and 65535.");
 }
 
-const frontendOrigins = (process.env.FRONTEND_ORIGINS || "")
+const defaultFrontendOrigins =
+  process.env.NODE_ENV === "production" ? "" : "http://localhost:5173";
+const frontendOrigins = (process.env.FRONTEND_ORIGINS?.trim() || defaultFrontendOrigins)
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
