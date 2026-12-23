@@ -127,6 +127,8 @@ loads `backend/.env` relative to its entrypoint, so direct nodemon launches also
 find the configuration file.
 The server connects to MongoDB before listening; `GET /healthz` returns 200 when
 ready and 503 otherwise. `GET /` returns basic service and endpoint information.
+Accounts register and sign in with an email address and password. The backend
+hashes passwords before storing them; email verification is not configured.
 
 ### Frontend
 
@@ -134,9 +136,12 @@ Copy `frontend/confrencingpros/.env.example` to `.env` in that directory. Set
 `VITE_API_BASE_URL` to the backend API base URL ending in `/api/v1/users` and
 `VITE_SOCKET_URL` to the backend origin. These Vite variables are embedded at
 build time, so provide the production values before running `npm run build`.
+The local Vite server proxies API and Socket.IO requests to `http://localhost:8000`
+when those variables are unset.
 `VITE_ICE_SERVERS` is a JSON array used for WebRTC; configure public STUN/TURN
 services appropriate to your deployment and never put private credentials in
-frontend variables.
+frontend variables. Only put secrets such as the MongoDB URI in the backend
+`.env`; Vite `VITE_` variables are public in the browser bundle.
 
 ### Before going live
 

@@ -7,12 +7,12 @@ const meetingSchema= new Schema(
         },
         meetingid:{
             type:String,
-            require:true
+            required:true
         },
         date:{
             type:Date,
             default:Date.now ,
-            require:true,
+            required:true,
         }
     }
 )

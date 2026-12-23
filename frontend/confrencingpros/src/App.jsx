@@ -1,9 +1,11 @@
 import './App.css'
 import Landing from './pages/Landing'
-import Authentication from './pages/Authentication.jsx'
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from './contexts/Authcontex.jsx';
-import VideoMeet from './pages/VideoMeet.jsx';
+const Authentication = lazy(() => import('./pages/Authentication.jsx'));
+const VideoMeet = lazy(() => import('./pages/VideoMeet.jsx'));
+const History = lazy(() => import('./pages/History.jsx'));
 
 function App() {
   
@@ -11,14 +13,17 @@ function App() {
   return (
     <BrowserRouter>
     <AuthProvider>
+      <Suspense fallback={<p role="status">Loading page...</p>}>
       <Routes>
 
         <Route path="/" element={<Landing />} />
         <Route path="/auth" element={<Authentication />}/>
+        <Route path="/history" element={<History />}/>
         <Route path="/:url" element={<VideoMeet />}/>
              
         
       </Routes>
+      </Suspense>
       </AuthProvider>
     </BrowserRouter>
   )

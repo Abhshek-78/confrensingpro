@@ -1,154 +1,71 @@
-import React, { useContext, useEffect, useState } from "react";
-
-import { AuthContext } from "../context/AuthContext";
-
-import {
-  FiClock,
-  FiUsers,
-  FiSearch,
-  FiTrash2,
-  FiRefreshCw,
-  FiVideo,
-} from "react-icons/fi";
-
+import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { AuthContext } from "../contexts/AuthContext.js";
+import "./History.css";
 
-function History() {
-
+export default function History() {
   const { getUserhistory } = useContext(AuthContext);
-
   const [meetings, setMeetings] = useState([]);
-
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
+    let isMounted = true;
 
-    const fetchHistory = async () => {
+    getUserhistory()
+      .then((history) => {
+        if (isMounted) {
+          setMeetings(history);
+          setError("");
+        }
+      })
+      .catch((requestError) => {
+        if (isMounted) {
+          setError(requestError?.response?.data?.message || "Unable to load meeting history.");
+        }
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
 
-      try {
-
-        const history = await getUserhistory();
-
-        setMeetings(history);
-
-      } catch (err) {
-
-        console.log(err);
-
-      }
-
+    return () => {
+      isMounted = false;
     };
-
-    fetchHistory();
-
-  }, []);
+  }, [getUserhistory]);
 
   return (
-
-    <div className="history-container">
-
-      {/* Header */}
-
-      <div className="history-header">
-
+    <main className="history-container">
+      <header className="history-header">
         <div>
-
-          <h1>
-            Meeting <span>History</span>
-          </h1>
-
-          <p>Review all your previous meetings.</p>
-
+          <h1>Meeting <span>History</span></h1>
+          <p>Review your previous meetings.</p>
         </div>
+      </header>
 
-        <div className="search-box">
+      {loading && <p role="status">Loading meeting history...</p>}
+      {error && <p className="history-error" role="alert">{error}</p>}
+      {!loading && !error && meetings.length === 0 && (
+        <p>No meetings to show yet.</p>
+      )}
 
-          <FiSearch />
-
-          <input
-            type="text"
-            placeholder="Search meeting..."
-          />
-
-        </div>
-
-      </div>
-
-      {/* Cards */}
-
-      <div className="history-list">
-
+      <ul className="history-list">
         {meetings.map((meeting) => (
-
-          <div className="history-card" key={meeting._id}>
-
-            <div className="left">
-
-              <div className="meeting-icon">
-                <FiVideo />
-              </div>
-
-              <div>
-
-                <h3>{meeting.title}</h3>
-
-                <p>{meeting.date}</p>
-
-                <div className="details">
-
-                  <span>
-
-                    <FiClock />
-
-                    {meeting.duration}
-
-                  </span>
-
-                  <span>
-
-                    <FiUsers />
-
-                    {meeting.participants.length}
-
-                  </span>
-
-                </div>
-
-              </div>
-
+          <li className="history-card" key={meeting._id}>
+            <div>
+              <h2>{meeting.meetingid}</h2>
+              <p>{new Date(meeting.date).toLocaleString()}</p>
             </div>
-
-            <div className="right">
-
-              <button
-                className="join-btn"
-                onClick={() => navigate(`/meeting/${meeting.roomId}`)}
-              >
-
-                <FiRefreshCw />
-
-                Join Again
-
-              </button>
-
-              <button className="delete-btn">
-
-                <FiTrash2 />
-
-              </button>
-
-            </div>
-
-          </div>
-
+            <button
+              className="history-join"
+              type="button"
+              onClick={() => navigate(`/${encodeURIComponent(meeting.meetingid)}`)}
+            >
+              Join again
+            </button>
+          </li>
         ))}
-
-      </div>
-
-    </div>
-
+      </ul>
+    </main>
   );
-
 }
-
-export default History;

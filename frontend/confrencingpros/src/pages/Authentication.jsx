@@ -1,66 +1,24 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import { useContext, useState } from "react";
 import "./Authentication.css";
 import logo from "../utils/confreneview.png";
-import { API_BASE_URL } from "../config.js";
+import { AuthContext } from "../contexts/AuthContext.js";
 
 export default function Authentication() {
-  const navigate = useNavigate();
+  const { handleRegister, handleLogin } = useContext(AuthContext);
   const [formType, setFormType] = useState("signup");
   const [form, setForm] = useState({
     name: "",
-    username: "",
+    email: "",
     password: "",
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
-
-  const handleRegister = async (name, username, password) => {
-    try {
-      setLoading(true);
-      const response = await axios.post(`${API_BASE_URL}/register`, {
-        name,
-        username,
-        password
-      });
-
-      if (response.status === 201) {
-        return response.data.message;
-      }
-    } catch (error) {
-      throw error;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleLogin = async (username, password) => {
-    try {
-      setLoading(true);
-      const response = await axios.post(`${API_BASE_URL}/login`, {
-        username,
-        password
-      });
-
-      if (response.status === 200) {
-        if (response.data.token) {
-          localStorage.setItem("token", response.data.token);
-        }
-
-        navigate("/");
-        return response.data.message || "Login successful";
-      }
-    } catch (error) {
-      throw error;
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [notice, setNotice] = useState("");
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     setErrors({ ...errors, [e.target.name]: "" });
+    setNotice("");
   };
 
   const getPasswordStrength = () => {
@@ -93,21 +51,16 @@ export default function Authentication() {
       newErrors.name = "Name is required";
     }
 
-    if (!form.username.trim()) {
-      newErrors.username = "Username is required";
-    }
-
-    if (formType === "signup" && form.username.length < 3) {
-      newErrors.username = "Username must be at least 3 characters";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      newErrors.email = "Enter a valid email address";
     }
 
     if (formType === "signup") {
-      const strength = getPasswordStrength().score;
-      if (strength < 3) {
-        newErrors.password = "Password must be at least 8 characters with uppercase, lowercase, number, and special character";
+      if (getPasswordStrength().score < 5) {
+        newErrors.password = "Use at least 8 characters, including uppercase, lowercase, a number, and a special character (!@#$%^&*)";
       }
     } else if (form.password.length < 8) {
-      newErrors.password = "Min 8 characters";
+      newErrors.password = "Password must be at least 8 characters";
     }
 
     return newErrors;
@@ -124,37 +77,40 @@ export default function Authentication() {
     }
 
     try {
+      setLoading(true);
       if (formType === "signup") {
-        const result = await handleRegister(form.name, form.username, form.password);
-        alert(result || "Account Created!");
-        setForm({ name: "", username: "", password: "" });
+        const result = await handleRegister(form.name, form.email, form.password);
+        setNotice(result || "Account created. You can now sign in.");
+        setForm({ name: "", email: form.email, password: "" });
         setFormType("signin");
       } else {
-        const result = await handleLogin(form.username, form.password);
-        alert(result || "Login Successful!");
+        await handleLogin(form.email, form.password);
       }
     } catch (error) {
-      const msg = error?.response?.data?.message || "Something went wrong";
-      alert(msg);
+      setNotice(error?.response?.data?.message || "Unable to complete the request. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
   const switchToSignin = () => {
     setFormType("signin");
-    setForm({ name: "", username: "", password: "" });
+    setForm({ name: "", email: "", password: "" });
     setErrors({});
+    setNotice("");
   };
 
   const switchToSignup = () => {
     setFormType("signup");
-    setForm({ name: "", username: "", password: "" });
+    setForm({ name: "", email: "", password: "" });
     setErrors({});
+    setNotice("");
   };
 
   return (
-    <div className="container">
+    <main className="container">
       <div className="logo">
-        <img src={logo} alt="logo" />
+        <img src={logo} alt="Conferencing Pro" />
       </div>
 
       <div className="form-box">
@@ -169,10 +125,15 @@ export default function Authentication() {
         </h2>
 
         <form onSubmit={handleSubmit}>
+          {notice && <p className="auth-notice" role="status">{notice}</p>}
           {formType === "signup" && (
             <div>
               <input
                 name="name"
+                className="auth-input"
+                autoComplete="name"
+                required
+                maxLength={100}
                 placeholder="Name"
                 value={form.name}
                 onChange={handleChange}
@@ -183,18 +144,27 @@ export default function Authentication() {
 
           <div>
             <input
-              name="username"
-              placeholder="Username"
-              value={form.username}
+              name="email"
+              className="auth-input"
+              type="email"
+              autoComplete="email"
+              required
+              maxLength={254}
+              placeholder="Email address"
+              value={form.email}
               onChange={handleChange}
             />
-            {errors.username && <p className="error">{errors.username}</p>}
+            {errors.email && <p className="error">{errors.email}</p>}
           </div>
 
           <div>
             <input
               name="password"
+              className="auth-input"
               type="password"
+              autoComplete={formType === "signup" ? "new-password" : "current-password"}
+              required
+              minLength={8}
               placeholder="Password"
               value={form.password}
               onChange={handleChange}
@@ -232,30 +202,31 @@ export default function Authentication() {
             {errors.password && <p className="error">{errors.password}</p>}
           </div>
 
-          <button type="submit" disabled={loading}>
+          <button className="auth-submit" type="submit" disabled={loading}>
             {loading ? "Loading..." : (formType === "signup" ? "Create Account" : "Login")}
           </button>
         </form>
 
-        {/* TEXT TOGGLE */}
         <div className="toggle-text">
-          <span
+          <button
+            type="button"
             className={formType === "signin" ? "active" : ""}
             onClick={switchToSignin}
           >
             Sign In
-          </span>
+          </button>
 
           <span className="divider"> | </span>
 
-          <span
+          <button
+            type="button"
             className={formType === "signup" ? "active" : ""}
             onClick={switchToSignup}
           >
             Sign Up
-          </span>
+          </button>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

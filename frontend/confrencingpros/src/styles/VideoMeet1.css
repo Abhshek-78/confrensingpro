@@ -55,8 +55,9 @@ body {
   width: auto;
 }
 .cp-app {
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  min-height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -787,4 +788,58 @@ body {
   .cp-btn__ring { width: 36px; height: 36px; }
   .cp-bar { padding: 8px 10px 12px; gap: 4px; }
   .cp-bar__grp { gap: 3px; }
+}
+
+@media (max-width: 480px) {
+  .cp-lobby {
+    gap: 22px;
+    padding: 24px 16px;
+  }
+
+  .cp-lobby__logo-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .cp-lobby__card {
+    padding: 18px;
+  }
+
+  .cp-header {
+    padding: 0 10px;
+  }
+
+  .cp-header__brand {
+    font-size: 12px;
+  }
+
+  .cp-header__copy-btn {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+
+  .cp-grid {
+    grid-template-columns: 1fr !important;
+    align-content: start;
+    overflow-y: auto;
+  }
+
+  .cp-tile {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cp-bar {
+    justify-content: center;
+  }
+
+  .cp-btn {
+    min-width: 42px;
+    padding: 6px;
+  }
+
+  .cp-btn__ring {
+    width: 32px;
+    height: 32px;
+  }
 }

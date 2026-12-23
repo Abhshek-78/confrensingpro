@@ -1,151 +1,148 @@
-
 .container {
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vh, 28px);
+  padding: clamp(20px, 5vw, 48px);
   background: var(--black);
-  position: relative;
 }
 
-
 .logo {
-  position: absolute;
-  top: -5px;
-  left: 700px;
   display: flex;
-  align-items: center;
-  gap: 10px;
+  justify-content: center;
 }
 
 .logo img {
-  width: 222px;
+  display: block;
+  width: min(220px, 58vw);
+  max-height: 120px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(201, 168, 76, 0.35));
+  animation: floatLogo 4s ease-in-out infinite;
 }
 
-.logo span {
-  font-family: var(--font-display);
-  font-size: 20px;
- 
-}
-
-.logo span em {
-  color: var(--gold);
-  font-style: normal;
-}
-
-/* Form Box */
 .form-box {
+  width: min(100%, 420px);
+  padding: clamp(24px, 6vw, 40px);
   background: var(--card);
-  padding: 40px;
-  width: 350px;
-  border-radius: 12px;
   border: 1px solid var(--card-border);
+  border-radius: 16px;
   text-align: center;
-  position: relative;
 }
-.form-box span{
-  color:var(--gold); ;
-}
-
 
 .form-box h2 {
+  margin: 0 0 24px;
+  color: var(--text);
   font-family: var(--font-display);
-  margin-bottom: 25px;
+  font-size: clamp(24px, 6vw, 32px);
 }
 
-input {
+.form-box h2 span {
+  color: var(--gold);
+}
+
+.auth-input {
+  display: block;
   width: 100%;
-  padding: 12px;
-  margin-bottom: 15px;
-  border-radius: 6px;
+  min-height: 48px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
   border: 1px solid var(--card-border);
+  border-radius: 8px;
   background: var(--navy);
   color: var(--text);
-  outline: none;
+  font: inherit;
 }
 
-
-input:focus {
+.auth-input:focus {
   border-color: var(--gold);
-  box-shadow: 0 0 0 2px var(--gold-glow);
+  outline: 2px solid var(--gold-glow);
+  outline-offset: 1px;
 }
 
-
-button {
+.auth-submit {
   width: 100%;
-  padding: 12px;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 8px;
   background: var(--gold);
-  border: none;
-  border-radius: 6px;
   color: var(--black);
-  font-weight: bold;
+  font: inherit;
+  font-weight: 700;
   cursor: pointer;
 }
 
-button:hover {
+.auth-submit:hover:not(:disabled) {
   background: var(--gold-light);
 }
 
-.toggle-buttons {
+.auth-submit:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.auth-notice,
+.error {
+  margin: 0 0 14px;
+  color: var(--danger-color);
+  font-size: 13px;
+  text-align: left;
+}
+
+.auth-notice[role="status"] {
+  color: var(--gold-light);
+  text-align: center;
+}
+
+.toggle-text {
   display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 8px;
-  position: absolute;
-  left: 20px;
-  bottom: 20px;
-  
+  margin-top: 20px;
 }
 
-.toggle-buttons button {
+.toggle-text button {
   width: auto;
-  min-width: 88px;
-  padding: 8px 12px;
-  font-size: 0.85rem;
+  padding: 6px 8px;
+  border: 0;
   background: transparent;
-  
-  color: var(--text);
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
 }
 
-.toggle-buttons button.active {
-  background: var(--gold);
-  color: var(--black);
-  border-color: var(--gold);
+.toggle-text button:hover,
+.toggle-text button.active {
+  color: var(--gold-light);
+}
 
+.divider {
+  color: var(--subtle);
 }
-.toggle-buttons {
-  display: flex;
-  gap: 0px;   /* 👈 REMOVE or set to 0 */
-}
-.logo img{
-    animation: floatLogo 4s ease-in-out infinite;
-  filter: drop-shadow(0 0 6px rgba(201,168,76,0.4));;
 
-}
 @keyframes floatLogo {
-  0% {
-    transform: translateY(0px) scale(1);
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@media (max-width: 360px) {
+  .container {
+    padding: 16px;
   }
-  50% {
-    transform: translateY(-8px) scale(1.03);
-  }
-  100% {
-    transform: translateY(0px) scale(1);
+
+  .form-box {
+    padding: 22px 18px;
   }
 }
 
-/* Golden glowing shadow pulse */
-.logo img {
-  animation: floatLogo 4s ease-in-out infinite,
-             glowLogo 3s ease-in-out infinite;
-}
-
-@keyframes glowLogo {
-  0% {
-    filter: drop-shadow(0 0 6px rgba(201,168,76,0.3));
-  }
-  50% {
-    filter: drop-shadow(0 0 18px rgba(201,168,76,0.7));
-  }
-  100% {
-    filter: drop-shadow(0 0 6px rgba(201,168,76,0.3));
+@media (prefers-reduced-motion: reduce) {
+  .logo img {
+    animation: none;
   }
 }

@@ -3,12 +3,13 @@ import { Link, useNavigate } from "react-router-dom";
 import "./Landing.css";
 import logoImg from "../utils/confreneview.png";
 import sideimg from "../utils/newcorr.png";
-import { Authcontext } from "../contexts/Authcontex.jsx";
+import { AuthContext } from "../contexts/AuthContext.js";
 
 
 function Navbar() {
   const [scrolled, setScrolled] = useState(false);
-  const { userData, handleLogout } = useContext(Authcontext);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { userData, handleLogout } = useContext(AuthContext);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -19,11 +20,13 @@ function Navbar() {
 
   const generateRandomRoom = () => {
     const randomId = Math.random().toString(36).substring(2, 11);
+    setMobileMenuOpen(false);
     navigate(`/${randomId}`);
   };
 
   const handleLogoutClick = () => {
     handleLogout();
+    setMobileMenuOpen(false);
     navigate("/");
   };
 
@@ -31,24 +34,37 @@ function Navbar() {
     <nav className={`navbar${scrolled ? " scrolled" : ""}`}>
       <div className="wrap">
         <Link to="/" className="nav-logo">
-            <img src={logoImg} alt="Conferencing Pro Logo" className="logo-img" />
+          <img src={logoImg} alt="Conferencing Pro Logo" className="logo-img" />
           Conferencing<span className="gld">Pro</span>
         </Link>
-        <ul className="nav-links">
-          <li><a href="#features">Features</a></li>
-          <li><a href="#languages">Languages</a></li>
-          <li><a href="#trust">Security</a></li>
-          <li><a href="#cta">Enterprise</a></li>
-          
-          
+        <button
+          type="button"
+          className="nav-menu-toggle"
+          aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="primary-navigation"
+          onClick={() => setMobileMenuOpen((open) => !open)}
+        >
+          {mobileMenuOpen ? "Close" : "Menu"}
+        </button>
+        <ul
+          id="primary-navigation"
+          className={`nav-links${mobileMenuOpen ? " is-open" : ""}`}
+        >
+          <li><a href="#features" onClick={() => setMobileMenuOpen(false)}>Features</a></li>
+          <li><a href="#languages" onClick={() => setMobileMenuOpen(false)}>Languages</a></li>
+          <li><a href="#trust" onClick={() => setMobileMenuOpen(false)}>Security</a></li>
+          <li><a href="#cta" onClick={() => setMobileMenuOpen(false)}>Enterprise</a></li>
+
           {userData ? (
             <>
               <li><button onClick={generateRandomRoom} className="nav-button">Create Meeting</button></li>
               <li><button onClick={generateRandomRoom} className="nav-button">Join Meeting</button></li>
+              <li><Link to="/history" onClick={() => setMobileMenuOpen(false)}>History</Link></li>
               <li><button onClick={handleLogoutClick} className="nav-logout-btn">Logout</button></li>
             </>
           ) : (
-            <li><Link to="/auth" className="btn-gold1-link">Register</Link></li>
+            <li><Link to="/auth" className="btn-gold1-link" onClick={() => setMobileMenuOpen(false)}>Register</Link></li>
           )}
         </ul>
       </div>

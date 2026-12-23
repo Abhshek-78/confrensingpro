@@ -10,15 +10,20 @@ const userSchema = new Schema(
             minlength: 2,
             maxlength: 100
         },
+        email: {
+            type: String,
+            trim: true,
+            lowercase: true,
+            maxlength: 254
+        },
         username: {
             type: String,
             required: true,
             unique: true,
             trim: true,
             minlength: 3,
-            maxlength: 50,
+            maxlength: 254,
             lowercase: true,
-            
         },
         password: {
             type: String,
@@ -38,6 +43,10 @@ const userSchema = new Schema(
     { timestamps: true }
 );
 
+userSchema.index(
+    { email: 1 },
+    { unique: true, partialFilterExpression: { email: { $type: "string" } } }
+);
 
 userSchema.pre("save", async function() {
     if (!this.isModified("password")) {

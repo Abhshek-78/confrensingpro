@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import TextField from '@mui/material/TextField';
 import Stack from '@mui/material/Stack';
@@ -12,6 +12,28 @@ var connections = {};
 const peerConfigConnections = {
   "iceServers": ICE_SERVERS
 };
+
+const createSilenceTrack = () => {
+  const context = new AudioContext();
+  const oscillator = context.createOscillator();
+  const destination = context.createMediaStreamDestination();
+  oscillator.connect(destination);
+  oscillator.start();
+  context.resume();
+  return Object.assign(destination.stream.getAudioTracks()[0], { enabled: false });
+};
+
+const createBlackTrack = ({ width = 540, height = 480 } = {}) => {
+  const canvas = Object.assign(document.createElement("canvas"), { width, height });
+  canvas.getContext("2d").fillRect(0, 0, width, height);
+  const stream = canvas.captureStream();
+  return Object.assign(stream.getVideoTracks()[0], { enabled: false });
+};
+
+const createBlackSilenceStream = () => new MediaStream([
+  createBlackTrack(),
+  createSilenceTrack(),
+]);
 
 
 const Ico = ({ paths, size = 20 }) => (
@@ -62,7 +84,6 @@ export default function VideoMeet() {
   let [audioAvailable, setAudioAvailable] = useState(true);
   let [video, setVideo] = useState([]);
   let [audio, setAudio] = useState();
-  let [screen, setScreen] = useState();
   let [screenAvailable, setScreenAvailable] = useState();
   let [messages, setMessages] = useState([]);
   let [message, setMessage] = useState("");
@@ -100,48 +121,50 @@ export default function VideoMeet() {
   useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
 
   //taking permission of harware device like camera autio
-  const getPermission = async () => {
-    try {
-      const VideoPermission = await navigator.mediaDevices.getUserMedia({ video: true });
-      setVideoAvailable(!!VideoPermission);
-
-      const AudioPermission = await navigator.mediaDevices.getUserMedia({ audio: true });
-      setAudioAvailable(!!AudioPermission);
-
-      if (navigator.mediaDevices.getDisplayMedia) {
-        setScreenAvailable(true);
-      } else {
-        setScreenAvailable(false);
-      }
-
-      if (videoAvailable || audioAvailable) {
-        const userMediaStream = await navigator.mediaDevices.getUserMedia({
-          video: videoAvailable,
-          audio: audioAvailable
-        });
-
-        if (userMediaStream) {
-          window.localStream = userMediaStream;
-          if (localVideoRef.current) {
-            localVideoRef.current.srcObject = userMediaStream;
-          }
-        }
-      }
-    } catch (error) {
-      console.log(error);
+  const getPermission = useCallback(async () => {
+    setScreenAvailable(Boolean(navigator.mediaDevices?.getDisplayMedia));
+    const mediaDevices = navigator.mediaDevices;
+    if (!mediaDevices?.getUserMedia) {
+      setVideoAvailable(false);
+      setAudioAvailable(false);
+      return;
     }
-  };
+
+    const [videoResult, audioResult] = await Promise.allSettled([
+      mediaDevices.getUserMedia({ video: true }),
+      mediaDevices.getUserMedia({ audio: true }),
+    ]);
+    const tracks = [];
+
+    if (videoResult.status === "fulfilled") {
+      tracks.push(...videoResult.value.getVideoTracks());
+      setVideoAvailable(videoResult.value.getVideoTracks().length > 0);
+    } else {
+      setVideoAvailable(false);
+      console.warn("Camera permission is unavailable:", videoResult.reason);
+    }
+
+    if (audioResult.status === "fulfilled") {
+      tracks.push(...audioResult.value.getAudioTracks());
+      setAudioAvailable(audioResult.value.getAudioTracks().length > 0);
+    } else {
+      setAudioAvailable(false);
+      console.warn("Microphone permission is unavailable:", audioResult.reason);
+    }
+
+    const userMediaStream = new MediaStream(tracks);
+    window.localStream = userMediaStream;
+    if (localVideoRef.current) {
+      localVideoRef.current.srcObject = userMediaStream;
+    }
+  }, []);
 
   useEffect(() => {
     getPermission();
-  }, []);
+  }, [getPermission]);
 
-  let getUserMediaSuccess = (stream) => {
-    try {
-      window.localStream.getTracks().forEach(track => track.stop());
-    } catch (e) {
-      console.log(e);
-    }
+  const getUserMediaSuccess = useCallback((stream) => {
+    window.localStream?.getTracks().forEach(track => track.stop());
 
     window.localStream = stream;
     localVideoRef.current.srcObject = stream;
@@ -163,15 +186,8 @@ export default function VideoMeet() {
       setVideo(false);
       setAudio(false);
 
-      try {
-        let tracks = localVideoRef.current.srcObject.getTracks();
-        tracks.forEach(track => track.stop());
-      } catch (e) {
-        console.log(e);
-      }
-
-      let blackSilence = (...args) => new MediaStream([black(...args), silence()]);
-      window.localStream = blackSilence();
+      localVideoRef.current?.srcObject?.getTracks().forEach(track => track.stop());
+      window.localStream = createBlackSilenceStream();
       localVideoRef.current.srcObject = window.localStream;
 
       for (let id in connections) {
@@ -184,42 +200,23 @@ export default function VideoMeet() {
         });
       }
     });
-  };
+  }, []);
 
-  let silence = () => {
-    let ctx = new AudioContext();
-    let oscillator = ctx.createOscillator();
-    let dst = oscillator.connect(ctx.createMediaStreamDestination());
-    oscillator.start();
-    ctx.resume();
-    return Object.assign(dst.stream.getAudioTracks()[0], { enabled: false });
-  };
-
-  let black = ({ width = 540, height = 480 } = {}) => {
-    let canvas = Object.assign(document.createElement("canvas"), { width, height });
-    canvas.getContext('2d').fillRect(0, 0, width, height);
-    let stream = canvas.captureStream();
-    return Object.assign(stream.getVideoTracks()[0], { enabled: false });
-  };
-
-  let getUserMedia = () => {
+  const getUserMedia = useCallback(() => {
     if ((video && videoAvailable) || (audio && audioAvailable)) {
       navigator.mediaDevices.getUserMedia({ video: video, audio: audio })
         .then(getUserMediaSuccess)
-        .catch((e) => { console.log(e); });
+        .catch((error) => { console.error("Unable to access selected camera or microphone:", error); });
     } else {
-      try {
-        let tracks = localVideoRef.current.srcObject.getTracks();
-        tracks.forEach(track => track.stop());
-      } catch (e) { }
+      localVideoRef.current?.srcObject?.getTracks().forEach(track => track.stop());
     }
-  };
+  }, [audio, audioAvailable, getUserMediaSuccess, video, videoAvailable]);
 
   useEffect(() => {
     if (video !== undefined && audio !== undefined) {
       getUserMedia();
     }
-  }, [audio, video]);
+  }, [audio, getUserMedia, video]);
 
   let gotMessageFromServer = (fromId, message) => {
     var signal = JSON.parse(message);
@@ -305,8 +302,7 @@ export default function VideoMeet() {
           if (window.localStream !== undefined && window.localStream !== null) {
             connections[socketListId].addStream(window.localStream);
           } else {
-            let blackSilence = (...args) => new MediaStream([black(...args), silence()]);
-            window.localStream = blackSilence();
+            window.localStream = createBlackSilenceStream();
             connections[socketListId].addStream(window.localStream);
           }
         });
@@ -314,9 +310,7 @@ export default function VideoMeet() {
         if (id === socketIdRef.current) {
           for (let id2 in connections) {
             if (id2 === socketIdRef.current) continue;
-            try {
-              connections[id2].addStream(window.localStream);
-            } catch (e) { }
+            connections[id2]?.addStream(window.localStream);
 
             connections[id2].createOffer().then((description) => {
               connections[id2].setLocalDescription(description)
@@ -379,7 +373,6 @@ export default function VideoMeet() {
         localVideoRef.current.srcObject = ss;
         window.screenStream = ss;
         setIsSharingScreen(true);
-        setScreen(ss);
       } catch (e) { console.log(e); }
     } else {
       stopScreenShare();
@@ -397,7 +390,6 @@ export default function VideoMeet() {
       localVideoRef.current.srcObject = window.localStream;
     }
     setIsSharingScreen(false);
-    setScreen(null);
   };
 
   const sendMessage = () => {
